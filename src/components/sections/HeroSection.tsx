@@ -54,7 +54,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="grid items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left column: Proposition + Theme & Guide controls */}
-          <div className="flex flex-col justify-between lg:col-span-6">
+          <div className="flex min-w-0 flex-col justify-between lg:col-span-6">
             <div>
               <p className="text-xs font-medium tracking-wide text-zinc-500 dark:text-zinc-400">
                 Offline-first <span aria-hidden="true">·</span> Mobile-first{' '}
@@ -64,7 +64,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
               <h1
                 className="mt-4 max-w-xl font-display font-bold tracking-tight text-zinc-950 dark:text-zinc-50"
                 style={{
-                  fontSize: 'clamp(2.25rem, 4vw, 3.6rem)',
+                  fontSize: 'clamp(1.875rem, 7vw, 3.6rem)',
                   lineHeight: 1.08,
                   textWrap: 'balance',
                 }}
@@ -98,7 +98,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
 
             {/* Hero utility strip: Theme Switch + Full User Guide trigger + GitHub */}
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <div
                   role="group"
                   aria-label="Tema de la interfaz"
@@ -152,11 +152,11 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
           </div>
 
           {/* Right column: Interactive Live Vault & Resumen Preview */}
-          <div className="lg:col-span-6 flex">
+          <div className="flex min-w-0 lg:col-span-6">
             <div className="flex w-full flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
               {/* Simulated App Header Bar */}
-              <div className="flex items-center justify-between gap-3 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/60">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-zinc-200 bg-zinc-50/70 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950/60">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <GastarLogo size={20} />
                   <span className="font-display text-xs font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
                     Resumen
@@ -167,7 +167,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                   <div
                     role="group"
                     aria-label="Seleccionar libro de ejemplo"
-                    className="inline-flex items-center rounded-md border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
+                    className="flex flex-wrap items-center rounded-md border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
                   >
                     {DEMO_BOOKS.map((book) => (
                       <button
@@ -180,7 +180,8 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                             : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
                         }`}
                       >
-                        {book.name} · {book.currency}
+                        {book.name}
+                        <span className="hidden sm:inline"> · {book.currency}</span>
                       </button>
                     ))}
                   </div>
@@ -221,7 +222,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
 
               {/* Body: Either Locked Vault Screen or Live Resumen Screen */}
               {isLocked ? (
-                <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center animate-fade-up">
+                <div className="flex flex-1 flex-col items-center justify-center px-4 py-10 text-center animate-fade-up sm:px-6 sm:py-14">
                   <GastarLogo size={44} />
                   <h2 className="mt-4 font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
                     Desbloquear bóveda
@@ -240,25 +241,29 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                   </button>
                 </div>
               ) : (
-                <div className="flex flex-1 flex-col justify-between p-5 animate-fade-up">
+                <div className="flex flex-1 flex-col justify-between p-4 animate-fade-up sm:p-5">
                   <div>
                     {/* Cashflow KPIs for selected book */}
-                    <div className="grid grid-cols-3 gap-3 border-b border-zinc-200 pb-4 dark:border-zinc-800">
-                      <div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">Ingresos</p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-zinc-950 sm:text-base dark:text-zinc-50">
+                    <div className="grid grid-cols-3 gap-2 border-b border-zinc-200 pb-4 sm:gap-3 dark:border-zinc-800">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">
+                          Ingresos
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
                           {formatMoney(activeBook.initialIncome, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">Gastos</p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-zinc-950 sm:text-base dark:text-zinc-50">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">
+                          Gastos
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
                           {formatMoney(activeBook.initialExpense, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-xs text-zinc-500 dark:text-zinc-400">Flujo</p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-teal-700 sm:text-base dark:text-teal-400">
+                      <div className="min-w-0">
+                        <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">Flujo</p>
+                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-teal-700 sm:text-sm dark:text-teal-400">
                           +{formatMoney(netFlow, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
@@ -266,7 +271,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
 
                     {/* Expandable Account Tree */}
                     <div className="mt-4 space-y-2">
-                      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
                         <span>Árbol de saldos ({activeBook.currency})</span>
                         <span>Signo natural</span>
                       </div>
@@ -286,30 +291,30 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                                 type="button"
                                 onClick={() => toggleRoot(root.id)}
                                 aria-expanded={isExpanded}
-                                className="flex w-full items-center justify-between py-1 text-left transition-colors hover:text-teal-700 dark:hover:text-teal-400"
+                                className="flex w-full items-center justify-between gap-2 py-1 text-left transition-colors hover:text-teal-700 dark:hover:text-teal-400"
                               >
-                                <span className="flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                                <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                                   {isExpanded ? (
-                                    <ChevronDown className="h-4 w-4 text-zinc-400" />
+                                    <ChevronDown className="h-4 w-4 shrink-0 text-zinc-400" />
                                   ) : (
-                                    <ChevronRight className="h-4 w-4 text-zinc-400" />
+                                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-400" />
                                   )}
-                                  {root.label}
+                                  <span className="truncate">{root.label}</span>
                                 </span>
-                                <span className="font-mono text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                                <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-zinc-900 sm:text-sm dark:text-zinc-100">
                                   {formatMoney(total, activeBook.symbol, activeBook.currency)}
                                 </span>
                               </button>
 
                               {isExpanded && (
-                                <div className="mt-1 space-y-1 pl-5">
+                                <div className="mt-1 space-y-1 pl-3 sm:pl-5">
                                   {children.map((child) => (
                                     <div
                                       key={child.id}
-                                      className="flex items-center justify-between py-0.5 text-xs text-zinc-600 dark:text-zinc-400"
+                                      className="flex items-center justify-between gap-2 py-0.5 text-xs text-zinc-600 dark:text-zinc-400"
                                     >
-                                      <span>{child.name}</span>
-                                      <span className="font-mono tabular-nums">
+                                      <span className="min-w-0 truncate">{child.name}</span>
+                                      <span className="shrink-0 font-mono tabular-nums">
                                         {formatMoney(
                                           activeBook.balances[child.id] ?? 0,
                                           activeBook.symbol,
@@ -327,8 +332,8 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                    <span>Transferencias y pagos de tarjeta excluidos del flujo</span>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                    <span className="min-w-0">Transferencias y pagos de tarjeta excluidos del flujo</span>
                     <a
                       href="#recetas"
                       className="font-medium text-teal-700 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 dark:text-teal-400"
