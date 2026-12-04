@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Monitor, Smartphone, Terminal, Code2 } from 'lucide-react';
-import { PLATFORM_RELEASES, type PlatformRelease } from '../../data/gastarContent';
+import { LATEST_VERSION, PLATFORM_RELEASES, type PlatformRelease } from '../../data/gastarContent';
 import { SectionWrapper } from '../ui/SectionWrapper';
 
 const PLATFORM_ICONS: Record<PlatformRelease['id'], typeof Terminal> = {
@@ -23,7 +23,7 @@ export function DownloadCtaSection() {
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-6">
             <p className="text-xs font-medium text-teal-700 dark:text-teal-400">
-              Disponible para escritorio y móvil
+              Última versión {LATEST_VERSION} · Disponible para escritorio y móvil
             </p>
             <h2
               className="mt-2 font-display text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl dark:text-zinc-50"

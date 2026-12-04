@@ -111,6 +111,11 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
               exportá un backup en la versión anterior, creá tu contraseña maestra nueva e importá el
               ZIP dejando la contraseña vacía si era sin cifrar.
             </p>
+            <p className="mt-2">
+              Desde <span className="font-mono text-xs">v0.4.1</span>, Android usa un APK release
+              firmado. Si venís del APK debug, exportá un backup, desinstalá la app, instalá el APK
+              nuevo e importá el backup desde Datos → Backup.
+            </p>
           </section>
         </div>
 

@@ -18,7 +18,7 @@ const CORE_IDEAS = [
     icon: FolderTree,
     summary:
       'Es a la vez dónde está el dinero y cómo lo clasificás. No existe un “Efectivo” separado por categoría: es la misma cuenta.',
-    note: 'Al crear un libro se siembran cinco raíces protegidas y Patrimonio → Apertura para saldos iniciales.',
+    note: 'Al crear un libro se siembran cinco raíces protegidas. Podés plegarlas con el chevron sin archivar ni borrar cuentas.',
   },
   {
     number: '03',

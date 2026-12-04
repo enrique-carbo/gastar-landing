@@ -73,6 +73,7 @@ export interface PlatformRelease {
 
 export const GITHUB_REPO_URL = 'https://github.com/enrique-carbo/gastar';
 export const GITHUB_RELEASES_URL = 'https://github.com/enrique-carbo/gastar/releases';
+export const LATEST_VERSION = 'v0.4.1';
 
 export const TRUST_PILLARS = [
   { label: 'Arquitectura', value: '100% Offline' },
@@ -323,13 +324,15 @@ export const RECOMMENDED_ROUTINE: RoutineStep[] = [
   },
   {
     step: '05',
-    title: 'Revisá el Resumen por moneda',
-    description: 'Controlá Ingresos, Gastos y Flujo neto sin mezclar divisas ni contar transferencias como gastos.',
+    title: 'Revisá el Resumen y las Estadísticas',
+    description:
+      'Controlá Ingresos, Gastos y Flujo neto sin mezclar divisas; en Estadísticas ves el flujo mensual de cada libro en 6 o 12 meses.',
   },
   {
     step: '06',
     title: 'Exportá un backup cifrado',
-    description: 'Guardá el archivo ZIP fuera del dispositivo y conservá su contraseña en tu gestor habitual.',
+    description:
+      'Guardá el ZIP fuera del dispositivo y conservá su clave. Datos te avisa si nunca exportaste o si pasaron 30 días.',
   },
 ];
 
@@ -371,6 +374,18 @@ export const FAQ_ITEMS: FaqEntry[] = [
       'No. Cada dispositivo mantiene su propia base cifrada local. Para mover o unificar datos entre dispositivos, exportá un backup ZIP cifrado e importalo en el otro equipo.',
   },
   {
+    id: 'statistics',
+    question: '¿Qué muestra la pestaña Estadísticas?',
+    answer:
+      'El flujo mensual de cada libro: barras de ingresos y gastos, saldo neto y un rango de 6 o 12 meses. Con Todos ves un bloque por libro con su moneda. Las devoluciones descuentan del ingreso o gasto correspondiente; las transferencias y los saldos iniciales no cuentan.',
+  },
+  {
+    id: 'backup-reminder',
+    question: '¿La app avisa cuándo conviene hacer un backup?',
+    answer:
+      'Sí. Datos muestra cuándo exportaste por última vez y avisa si nunca lo hiciste o si pasaron 30 días. Es un aviso local: no sube datos ni consulta servidores, y la fecha se registra solo cuando el guardado termina con éxito.',
+  },
+  {
     id: 'files-location',
     question: '¿Dónde se guardan mis archivos en disco?',
     answer:
@@ -380,7 +395,7 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'android-apk',
     question: '¿Cómo funciona la actualización en Android y desktop?',
     answer:
-      'En escritorio podés instalar encima desde 0.2.x conservando tu clave actual. En Android el APK publicado por CI es debug: exportá siempre un backup antes de actualizar por si cambia la firma.',
+      'En escritorio instalás encima desde v0.4.0 sin migrar ni cambiar la contraseña. Desde v0.4.1, Android usa un APK release firmado con un keystore persistente (~6 MB, aarch64). Si tenés instalado el APK debug anterior, exportá un backup cifrado, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
   },
 ];
 
@@ -388,27 +403,27 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
   {
     id: 'linux',
     name: 'Linux',
-    format: 'AppImage / .deb · Sin firma digital',
+    format: 'AppImage / .deb / .rpm · Sin firma digital',
     dataDir: '~/.config/ar.com.gastar/',
-    note: 'Instalás encima desde 0.2.x y abrís con tu contraseña maestra actual sin migrar.',
+    note: 'Instalá encima de v0.4.0 sin migración de esquema ni cambio de contraseña maestra.',
     ctaLabel: 'Descargar para Linux',
     href: GITHUB_RELEASES_URL,
   },
   {
     id: 'windows',
     name: 'Windows',
-    format: 'Instalador ejecutable · Sin firma digital',
+    format: 'Instalador NSIS y MSI · Sin firma digital',
     dataDir: '%APPDATA%\\ar.com.gastar\\',
-    note: 'Ejecución 100% local con base SQLCipher y exportación ZIP AES-256-GCM.',
+    note: 'Instalá encima de v0.4.0 y abrí con tu contraseña actual. Base SQLCipher y backups ZIP AES-256-GCM.',
     ctaLabel: 'Descargar para Windows',
     href: GITHUB_RELEASES_URL,
   },
   {
     id: 'android',
     name: 'Android',
-    format: 'APK compilado por CI (debug)',
+    format: 'APK release firmado · aarch64 · ~6 MB',
     dataDir: 'Almacenamiento privado de la app',
-    note: 'Exportá un backup cifrado antes de actualizar por si un cambio de firma exige reinstalar.',
+    note: 'El mismo keystore firma las próximas versiones. Si venís del APK debug, exportá un backup, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
     ctaLabel: 'Descargar APK Android',
     href: GITHUB_RELEASES_URL,
   },
