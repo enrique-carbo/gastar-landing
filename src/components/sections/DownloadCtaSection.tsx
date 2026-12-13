@@ -1,6 +1,11 @@
 import { useState } from 'react';
-import { ArrowUpRight, Monitor, Smartphone, Terminal, Code2 } from 'lucide-react';
-import { LATEST_VERSION, PLATFORM_RELEASES, type PlatformRelease } from '../../data/gastarContent';
+import { ArrowUpRight, Check, Monitor, Smartphone, Terminal, Code2 } from 'lucide-react';
+import {
+  LATEST_VERSION,
+  PLATFORM_RELEASES,
+  RELEASE_HIGHLIGHTS,
+  type PlatformRelease,
+} from '../../data/gastarContent';
 import { SectionWrapper } from '../ui/SectionWrapper';
 
 const PLATFORM_ICONS: Record<PlatformRelease['id'], typeof Terminal> = {
@@ -61,6 +66,26 @@ export function DownloadCtaSection() {
                   </button>
                 );
               })}
+            </div>
+
+            <div className="mt-6 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+              <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
+                Novedades de {LATEST_VERSION}
+              </p>
+              <ul className="mt-2.5 space-y-2">
+                {RELEASE_HIGHLIGHTS.map((highlight) => (
+                  <li
+                    key={highlight}
+                    className="flex gap-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400"
+                  >
+                    <Check
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700 dark:text-teal-400"
+                      aria-hidden="true"
+                    />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 

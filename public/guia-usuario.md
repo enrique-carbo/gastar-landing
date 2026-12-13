@@ -76,7 +76,8 @@ plata y fue a parar a la caja de ahorros.
 
 ## 3. Las pantallas
 
-GASTAR tiene cinco pestañas: **Resumen, Libros, Cuentas, Asientos y Datos**.
+GASTAR tiene seis pestañas: **Resumen, Estadísticas, Libros, Cuentas, Asientos
+y Datos**.
 
 ### Resumen
 
@@ -93,6 +94,22 @@ Muestra el **flujo de caja** y los **saldos por cuenta**.
 **Signo natural de los saldos:** en activos y gastos el saldo se muestra directo;
 en pasivos, ingresos y patrimonio se invierte. Un pasivo positivo significa
 deuda; un ingreso positivo significa plata que entró.
+
+### Estadísticas
+
+Muestra el **flujo mensual** con barras: ingresos en verde y gastos en rojo. El
+número de cada mes es el flujo neto (ingresos − gastos). Las devoluciones
+descuentan del total correspondiente; las transferencias y los saldos iniciales
+no aparecen.
+
+Cada mes tiene un desplegable **“Ingresos y gastos por cuenta”**: al abrirlo
+muestra las 5 cuentas con más ingresos y las 5 con más gastos, con la ruta
+completa (por ejemplo `Gastos / Alimentos`). Las devoluciones restan y las
+transferencias no aparecen.
+
+Podés elegir un rango de **6 o 12 meses**. Con **Todos** se muestra un bloque
+por libro, cada uno con su moneda: la app **nunca suma libros de monedas
+distintas**.
 
 ### Libros
 
@@ -117,6 +134,10 @@ Elegí el libro y abrí **Nueva cuenta**:
 El tipo y el padre son **inmutables**: al editar una cuenta solo se cambia el
 nombre. Para “moverla”, archivala y creá otra.
 
+Las raíces se pueden **plegar con el chevron**: eso oculta sus descendientes
+sin archivarlos ni borrarlos. Al editar una cuenta o crear una hija, la raíz se
+despliega sola para que veas el cambio.
+
 No podés eliminar una cuenta que tenga movimientos (ni a sus descendientes).
 Archivala en su lugar: así conservás la historia.
 
@@ -127,7 +148,8 @@ Campos:
 
 - **Libro**
 - **Fecha**
-- **Monto** (en la moneda del libro; se escribe con coma o punto decimal)
+- **Monto** (en la moneda del libro; usá el separador de tu dispositivo. Debajo
+  del campo la app muestra “Se interpreta como …” para que confirmes el valor)
 - **Descripción** (opcional)
 - **Desde**: cuenta de origen
 - **Hacia**: cuenta de destino
@@ -189,6 +211,10 @@ con AES-256-GCM.
 
 Guardá ese ZIP **fuera del dispositivo** y guardá su contraseña en otro lugar.
 
+La pestaña muestra la fecha del **último backup** y avisa si nunca exportaste
+o si pasaron **30 días**. El recordatorio se guarda solo en este dispositivo:
+no sube datos ni consulta ningún servidor.
+
 ### Importar
 
 **Importar backup** reemplaza **todos** los datos actuales. Es una operación
@@ -197,15 +223,33 @@ transaccional: si algo falla, la base queda intacta.
 Se pide la contraseña del backup. Si es un backup antiguo sin cifrar (de 0.1.x),
 dejá el campo vacío.
 
+Un backup exportado por esta versión autentica también sus metadatos, así que
+**no se puede importar en versiones anteriores** (falla como contraseña
+incorrecta). Los backups viejos sí se siguen importando: actualizá los dos
+dispositivos antes de mover datos del nuevo al viejo.
+
 > Recomendación: hacé backups periódicos y probá restaurar uno de vez en cuando.
 > Sin sincronización, el backup es la única red de seguridad.
 
 ## 7. Actualización
 
-### Desde 0.2.x
+### Desde 0.4.1 (incluye 0.5.0)
 
-Instalás encima y abrís con tu contraseña actual. El formato de la base no
-cambió; no hay nada que migrar.
+En escritorio y en Android se instala encima: desde 0.4.1 el APK usa la misma
+firma, así que no hace falta desinstalar y los datos se conservan. No hay
+cambios de esquema.
+
+Antes de actualizar, exportá un backup: lo exportado por 0.4.1 se puede importar
+en 0.5.0 y también sirve para volver atrás. Un backup exportado por 0.5.0
+(AAD v2) no se puede importar en 0.4.x.
+
+### Desde 0.2.x a 0.4.0
+
+En **escritorio** se instala encima y la base sigue funcionando.
+
+En **Android** esas versiones eran APK **debug**, con otra firma: Android no
+permite instalar 0.5.0 encima. Exportá un backup, desinstalá la app, instalá
+0.5.0 y recién ahí importá el backup.
 
 ### Desde 0.1.x
 
@@ -245,11 +289,15 @@ En el directorio de configuración de la app. En Linux,
 No los edites a mano.
 
 **¿Android?**  
-El APK que publica la CI es debug. Antes de actualizar, exportá un backup: una
-cambio de firma puede obligar a desinstalar.
+El APK que publica la CI es **release firmado** (no debug), para `arm64-v8a`.
+Desde 0.4.1 la firma es estable, así que se instala encima. Si venís de una
+versión anterior (debug), exportá un backup: el cambio de firma obliga a
+desinstalar.
 
 ## 9. Límites conocidos
 
+- No hay auto-bloqueo por inactividad: la bóveda queda abierta hasta tocar
+  **Bloquear**. En un dispositivo compartido, bloqueala al terminar.
 - Sin partida doble real: N líneas, debe/haber y diario contable quedan fuera.
 - Sin conversión automática de moneda dentro de un libro.
 - Sin presupuestos ni reportes contables formales.

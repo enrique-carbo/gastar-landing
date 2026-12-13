@@ -71,13 +71,18 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
 
           <section>
             <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
-              2. Las cinco pantallas
+              2. Las seis pantallas
             </h3>
             <ul className="mt-2 space-y-1.5">
               <li>
                 <strong className="text-zinc-950 dark:text-zinc-100">Resumen:</strong> flujo de caja
                 (<span className="font-mono text-xs">Ingresos − Gastos</span>) y árbol desplegable
                 de saldos separado por moneda.
+              </li>
+              <li>
+                <strong className="text-zinc-950 dark:text-zinc-100">Estadísticas:</strong> flujo
+                mensual en 6 o 12 meses, con el desglose colapsable de ingresos y gastos por cuenta
+                (top 5) de cada mes.
               </li>
               <li>
                 <strong className="text-zinc-950 dark:text-zinc-100">Libros:</strong> crear, editar,
@@ -103,18 +108,34 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
 
           <section>
             <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
-              3. Actualización desde 0.1.x o 0.2.x
+              3. Montos y fechas
             </h3>
             <p className="mt-2">
-              Desde <span className="font-mono text-xs">0.2.x</span> instalás encima y abrís con tu
-              contraseña actual. Si venís de <span className="font-mono text-xs">0.1.x</span>,
-              exportá un backup en la versión anterior, creá tu contraseña maestra nueva e importá el
-              ZIP dejando la contraseña vacía si era sin cifrar.
+              El monto se interpreta según el formato de tu dispositivo: en{' '}
+              <span className="font-mono text-xs">es-AR</span>,{' '}
+              <span className="font-mono text-xs">1.234</span> son mil doscientos treinta y cuatro;
+              en <span className="font-mono text-xs">en-US</span>, es 1,234. Debajo del campo la app
+              muestra <span className="italic">“Se interpreta como …”</span> para que confirmes el
+              valor. La fecha por defecto de un asiento también usa el calendario local, no UTC.
+            </p>
+          </section>
+
+          <section>
+            <h3 className="font-display text-base font-semibold text-zinc-950 dark:text-zinc-50">
+              4. Actualización desde 0.4.x o anterior
+            </h3>
+            <p className="mt-2">
+              Desde <span className="font-mono text-xs">v0.4.1</span> instalás encima en escritorio
+              y Android: la firma es estable y no hay cambios de esquema ni de contraseña. Si venís
+              de <span className="font-mono text-xs">0.2.x</span> a{' '}
+              <span className="font-mono text-xs">0.4.0</span> en Android, exportá un backup,
+              desinstalá la app e instalá el APK nuevo.
             </p>
             <p className="mt-2">
-              Desde <span className="font-mono text-xs">v0.4.1</span>, Android usa un APK release
-              firmado. Si venís del APK debug, exportá un backup, desinstalá la app, instalá el APK
-              nuevo e importá el backup desde Datos → Backup.
+              Un backup exportado por <span className="font-mono text-xs">0.5.0</span> autentica
+              todo el manifiesto (AAD v2) y no se puede importar en{' '}
+              <span className="font-mono text-xs">0.4.x</span>. Los backups viejos sí se importan en
+              0.5.0: actualizá ambos dispositivos antes de mover datos del nuevo al viejo.
             </p>
           </section>
         </div>

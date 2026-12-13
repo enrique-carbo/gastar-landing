@@ -73,7 +73,14 @@ export interface PlatformRelease {
 
 export const GITHUB_REPO_URL = 'https://github.com/enrique-carbo/gastar';
 export const GITHUB_RELEASES_URL = 'https://github.com/enrique-carbo/gastar/releases';
-export const LATEST_VERSION = 'v0.4.1';
+export const LATEST_VERSION = 'v0.5.0';
+
+export const RELEASE_HIGHLIGHTS: string[] = [
+  'Estadísticas por cuenta: top 5 de ingresos y gastos de cada mes, en un desplegable.',
+  'Backups más seguros: manifiesto autenticado e importación con límites de tamaño y KDF.',
+  'Montos según el formato de tu dispositivo, con la confirmación “Se interpreta como …”.',
+  'Diálogos accesibles, navegación con teclado y controles táctiles de 44 px.',
+];
 
 export const TRUST_PILLARS = [
   { label: 'Arquitectura', value: '100% Offline' },
@@ -256,7 +263,7 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
     summary:
       'Al iniciar por primera vez creás una contraseña maestra de al menos 8 caracteres. Esa clave cifra toda la base local con SQLCipher.',
     detail:
-      'La contraseña nunca se escribe en disco: solo se guardan la sal y los parámetros criptográficos en boveda.json.',
+      'La base se crea, migra y verifica antes de escribir boveda.json: un fallo no deja configuración huérfana. La contraseña nunca se escribe en disco y la webview corre con CSP estricta.',
     artifact: 'boveda.json + gastar.db',
     wide: true,
   },
@@ -267,7 +274,7 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
     summary:
       'El botón Bloquear cierra la base de datos y descarta la clave derivada de la memoria RAM al instante.',
     detail:
-      'Ideal cuando dejás la computadora o el teléfono desatendido y no querés dejar tus saldos expuestos.',
+      'Crear, desbloquear, cambiar la contraseña y bloquear se serializan: dos operaciones simultáneas no compiten por la bóveda.',
     artifact: 'Cierre limpio de sesión',
   },
   {
@@ -277,7 +284,7 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
     summary:
       'Nunca se re-cifra la base en vivo. GASTAR re-exporta a un archivo nuevo y verifica la lectura antes de activarlo.',
     detail:
-      'Si algo falla durante el proceso, la bóveda anterior permanece intacta. Cada backup conserva su propia contraseña.',
+      'Si el rollback no puede restaurar la configuración anterior, conserva la base nueva en lugar de borrarla. Cada backup mantiene su propia contraseña.',
     artifact: 'gastar.db.rekey → verificación',
   },
   {
@@ -287,7 +294,7 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
     summary:
       'Exportá libros, cuentas, asientos y monedas en un paquete portable protegido con una contraseña dedicada o tu clave maestra.',
     detail:
-      'La restauración es transaccional: reemplaza los datos solo si el ZIP valida íntegramente. Sin nube, el backup es tu red de seguridad.',
+      'La exportación corre en una transacción y escribe a un temporal antes de renombrar. La importación acota Argon2id y el tamaño descomprimido, y autentica el manifiesto completo (AAD v2).',
     artifact: 'manifest.json + data.enc',
     wide: true,
   },
@@ -298,7 +305,8 @@ export const KNOWN_LIMITS: string[] = [
   'Sin recuperación de contraseña maestra: si la olvidás, necesitás un backup cifrado y su clave.',
   'Sin conversión automática de moneda dentro de un mismo libro: cada moneda vive en su libro.',
   'Sin partida doble formal ni diario contable de N líneas: movimientos directos origen → destino.',
-  'Sin presupuestos rígidos, telemetría ni auto-bloqueo por inactividad.',
+  'Sin presupuestos rígidos, telemetría ni auto-bloqueo: la bóveda queda abierta hasta tocar Bloquear.',
+  'Los backups de 0.5.0 (AAD v2) no se importan en 0.4.x; los anteriores sí se importan en 0.5.0.',
 ];
 
 export const RECOMMENDED_ROUTINE: RoutineStep[] = [
@@ -326,7 +334,7 @@ export const RECOMMENDED_ROUTINE: RoutineStep[] = [
     step: '05',
     title: 'Revisá el Resumen y las Estadísticas',
     description:
-      'Controlá Ingresos, Gastos y Flujo neto sin mezclar divisas; en Estadísticas ves el flujo mensual de cada libro en 6 o 12 meses.',
+      'Controlá Ingresos, Gastos y Flujo neto sin mezclar divisas; en Estadísticas ves el flujo mensual en 6 o 12 meses y el desglose por cuenta de cada mes.',
   },
   {
     step: '06',
@@ -377,7 +385,13 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'statistics',
     question: '¿Qué muestra la pestaña Estadísticas?',
     answer:
-      'El flujo mensual de cada libro: barras de ingresos y gastos, saldo neto y un rango de 6 o 12 meses. Con Todos ves un bloque por libro con su moneda. Las devoluciones descuentan del ingreso o gasto correspondiente; las transferencias y los saldos iniciales no cuentan.',
+      'El flujo mensual de cada libro: barras de ingresos y gastos, saldo neto y un rango de 6 o 12 meses. Cada mes se despliega para ver las 5 cuentas con más ingresos y las 5 con más gastos, con su ruta completa. Con Todos ves un bloque por libro con su moneda. Las devoluciones descuentan del total correspondiente; las transferencias y los saldos iniciales no cuentan.',
+  },
+  {
+    id: 'amount-format',
+    question: '¿Cómo se interpreta un monto como “1.234”?',
+    answer:
+      'Según el formato de tu dispositivo: en es-AR 1.234 son mil doscientos treinta y cuatro, y en en-US es 1,234. Debajo del campo la app muestra “Se interpreta como …” para que confirmes el valor antes de guardar. La fecha por defecto de un asiento también usa el calendario local, no UTC.',
   },
   {
     id: 'backup-reminder',
@@ -389,13 +403,19 @@ export const FAQ_ITEMS: FaqEntry[] = [
     id: 'files-location',
     question: '¿Dónde se guardan mis archivos en disco?',
     answer:
-      'En el directorio de configuración local de la aplicación. En Linux se alojan en ~/.config/ar.com.gastar/ bajo los archivos gastar.db y boveda.json. No los edites manualmente.',
+      'En el directorio de configuración local de la aplicación. En Linux se alojan en ~/.config/ar.com.gastar/ bajo los archivos gastar.db (o gastar.db.rekey) y boveda.json. No los edites manualmente.',
   },
   {
     id: 'android-apk',
     question: '¿Cómo funciona la actualización en Android y desktop?',
     answer:
-      'En escritorio instalás encima desde v0.4.0 sin migrar ni cambiar la contraseña. Desde v0.4.1, Android usa un APK release firmado con un keystore persistente (~6 MB, aarch64). Si tenés instalado el APK debug anterior, exportá un backup cifrado, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
+      'En escritorio instalás encima desde v0.4.0 sin migrar ni cambiar la contraseña. Desde v0.4.1, Android usa un APK release firmado con un keystore persistente (~13 MB, arm64-v8a), así que las actualizaciones también se instalan encima. Si venís del APK debug anterior, exportá un backup cifrado, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
+  },
+  {
+    id: 'backup-compat',
+    question: '¿Puedo volver a una versión anterior con un backup de 0.5.0?',
+    answer:
+      'No directamente: los backups de 0.5.0 autentican todo el manifiesto (AAD v2) y 0.4.x los rechaza como contraseña incorrecta. Exportá un backup antes de actualizar o actualizá los dos dispositivos antes de mover datos del nuevo al viejo. Los backups viejos sí se importan en 0.5.0.',
   },
 ];
 
@@ -405,7 +425,7 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     name: 'Linux',
     format: 'AppImage / .deb / .rpm · Sin firma digital',
     dataDir: '~/.config/ar.com.gastar/',
-    note: 'Instalá encima de v0.4.0 sin migración de esquema ni cambio de contraseña maestra.',
+    note: 'Instalá encima de v0.4.x sin migración de esquema ni cambio de contraseña maestra. Exportá un backup antes de actualizar.',
     ctaLabel: 'Descargar para Linux',
     href: GITHUB_RELEASES_URL,
   },
@@ -414,16 +434,16 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     name: 'Windows',
     format: 'Instalador NSIS y MSI · Sin firma digital',
     dataDir: '%APPDATA%\\ar.com.gastar\\',
-    note: 'Instalá encima de v0.4.0 y abrí con tu contraseña actual. Base SQLCipher y backups ZIP AES-256-GCM.',
+    note: 'Instalá encima de v0.4.x y abrí con tu contraseña actual. Un backup exportado por 0.5.0 no se puede importar en 0.4.x.',
     ctaLabel: 'Descargar para Windows',
     href: GITHUB_RELEASES_URL,
   },
   {
     id: 'android',
     name: 'Android',
-    format: 'APK release firmado · aarch64 · ~6 MB',
+    format: 'APK release firmado · arm64-v8a · ~13 MB',
     dataDir: 'Almacenamiento privado de la app',
-    note: 'El mismo keystore firma las próximas versiones. Si venís del APK debug, exportá un backup, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
+    note: 'Desde v0.4.1 la firma es estable: se instala encima sin desinstalar. Si venís del APK debug, exportá un backup, desinstalá la app, instalá este APK e importalo desde Datos → Backup.',
     ctaLabel: 'Descargar APK Android',
     href: GITHUB_RELEASES_URL,
   },
