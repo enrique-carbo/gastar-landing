@@ -41,7 +41,7 @@ export function SecurityVaultSection() {
             >
               <div>
                 <div className="flex items-center justify-between gap-4">
-                  <span className="font-mono text-xs text-zinc-400 dark:text-zinc-500">
+                  <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
                     {spec.index}
                   </span>
                   <Icon className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function SecurityVaultSection() {
                 key={limit}
                 className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300"
               >
-                <span aria-hidden="true" className="mr-2 font-mono text-zinc-400">
+                <span aria-hidden="true" className="mr-2 font-mono text-zinc-500 dark:text-zinc-400">
                   —
                 </span>
                 {limit}

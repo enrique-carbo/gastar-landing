@@ -65,7 +65,7 @@ export function ConceptsSection() {
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-medium text-zinc-400 dark:text-zinc-500">
+                  <span className="font-mono text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     {idea.number}
                   </span>
                   <Icon className="h-4 w-4 text-teal-700 dark:text-teal-400" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function ConceptsSection() {
                   {idea.summary}
                 </p>
               </div>
-              <p className="mt-5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-500">
+              <p className="mt-5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                 {idea.note}
               </p>
             </div>

@@ -19,3 +19,7 @@ Landing page de Gastar, construida con React, Vite y Tailwind CSS.
 | `pnpm clean` | Elimina `dist/` y `node_modules/`. |
 
 Para reinstalar desde cero: `pnpm clean && pnpm install`.
+
+## Marca
+
+La identidad de marca (manual, logo y variantes) vive en `docs/marca/`. Los tokens de color y tipografía de la landing están en `src/index.css` y siguen esa paleta. Los recursos públicos (logos PNG y `og-image.png`) están en `public/assets/brand/`.
