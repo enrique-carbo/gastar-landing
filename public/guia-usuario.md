@@ -157,7 +157,8 @@ Campos:
 Origen y destino deben ser cuentas **distintas** del **mismo libro**. Después de
 guardar, el formulario se cierra pero el libro seleccionado se mantiene.
 
-Abajo se puede **Filtrar por cuenta** y **Ordenar por** fecha o monto, en ambos
+Abajo podés **filtrar por cuenta**, por **rango de fechas** y por **texto**
+(descripción, origen o destino), y **ordenar por** fecha o monto en ambos
 sentidos. Cada asiento de la lista tiene **Editar** y **Eliminar**.
 
 ## 4. Recetas para movimientos comunes
@@ -189,6 +190,12 @@ pasivo en vez de registrar otro gasto.
 6. Exportá un backup cifrado (sección siguiente).
 
 ## 6. Seguridad y backups
+
+### Bloqueo automático
+
+La bóveda se bloquea sola tras **5 minutos sin actividad** o **30 segundos en
+segundo plano** (salvo mientras un backup está en curso). También podés
+bloquearla a mano con **Bloquear**.
 
 ### Cambiar la contraseña maestra
 
@@ -223,6 +230,10 @@ transaccional: si algo falla, la base queda intacta.
 Se pide la contraseña del backup. Si es un backup antiguo sin cifrar (de 0.1.x),
 dejá el campo vacío.
 
+Después de elegir el archivo, la app muestra la **fecha de exportación**, la
+**versión** y cuántos libros, cuentas, asientos y monedas trae. Recién al
+confirmar ese resumen se reemplazan los datos.
+
 Un backup exportado por esta versión autentica también sus metadatos, así que
 **no se puede importar en versiones anteriores** (falla como contraseña
 incorrecta). Los backups viejos sí se siguen importando: actualizá los dos
@@ -233,23 +244,23 @@ dispositivos antes de mover datos del nuevo al viejo.
 
 ## 7. Actualización
 
-### Desde 0.4.1 (incluye 0.5.0)
+### Desde 0.4.1 (incluye 0.5.0 y 0.6.0)
 
 En escritorio y en Android se instala encima: desde 0.4.1 el APK usa la misma
 firma, así que no hace falta desinstalar y los datos se conservan. No hay
 cambios de esquema.
 
 Antes de actualizar, exportá un backup: lo exportado por 0.4.1 se puede importar
-en 0.5.0 y también sirve para volver atrás. Un backup exportado por 0.5.0
-(AAD v2) no se puede importar en 0.4.x.
+en 0.5.0/0.6.0 y también sirve para volver atrás. Un backup exportado por 0.5.0
+o 0.6.0 (AAD v2) no se puede importar en 0.4.x.
 
 ### Desde 0.2.x a 0.4.0
 
 En **escritorio** se instala encima y la base sigue funcionando.
 
 En **Android** esas versiones eran APK **debug**, con otra firma: Android no
-permite instalar 0.5.0 encima. Exportá un backup, desinstalá la app, instalá
-0.5.0 y recién ahí importá el backup.
+permite instalar 0.6.0 encima. Exportá un backup, desinstalá la app, instalá
+0.6.0 y recién ahí importá el backup.
 
 ### Desde 0.1.x
 
@@ -296,11 +307,8 @@ desinstalar.
 
 ## 9. Límites conocidos
 
-- No hay auto-bloqueo por inactividad: la bóveda queda abierta hasta tocar
-  **Bloquear**. En un dispositivo compartido, bloqueala al terminar.
 - Sin partida doble real: N líneas, debe/haber y diario contable quedan fuera.
 - Sin conversión automática de moneda dentro de un libro.
 - Sin presupuestos ni reportes contables formales.
 - Sin sync ni recuperación de contraseña.
-- Sin auto-bloqueo por inactividad: bloqueá manualmente.
 - Instaladores de Windows y Linux sin firma digital.

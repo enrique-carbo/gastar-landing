@@ -73,13 +73,13 @@ export interface PlatformRelease {
 
 export const GITHUB_REPO_URL = 'https://github.com/enrique-carbo/gastar';
 export const GITHUB_RELEASES_URL = 'https://github.com/enrique-carbo/gastar/releases';
-export const LATEST_VERSION = 'v0.5.0';
+export const LATEST_VERSION = 'v0.6.0';
 
 export const RELEASE_HIGHLIGHTS: string[] = [
-  'Estadísticas por cuenta: top 5 de ingresos y gastos de cada mes, en un desplegable.',
-  'Backups más seguros: manifiesto autenticado e importación con límites de tamaño y KDF.',
-  'Montos según el formato de tu dispositivo, con la confirmación “Se interpreta como …”.',
-  'Diálogos accesibles, navegación con teclado y controles táctiles de 44 px.',
+  'Auto-bloqueo: la bóveda se cierra tras 5 minutos sin actividad o 30 segundos en segundo plano.',
+  'Import de backups con vista previa: fecha, versión y conteos antes de reemplazar los datos.',
+  'Asientos: filtros por rango de fechas y búsqueda por texto, además del filtro por cuenta.',
+  'Proyecto bajo licencia GPL-3.0-only, con SECURITY.md y CONTRIBUTING.md.',
 ];
 
 export const TRUST_PILLARS = [
@@ -270,11 +270,11 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
   {
     id: 'lock',
     index: '02',
-    title: 'Bloqueo inmediato en memoria',
+    title: 'Bloqueo manual y auto-bloqueo',
     summary:
       'El botón Bloquear cierra la base de datos y descarta la clave derivada de la memoria RAM al instante.',
     detail:
-      'Crear, desbloquear, cambiar la contraseña y bloquear se serializan: dos operaciones simultáneas no compiten por la bóveda.',
+      'La bóveda también se bloquea sola tras 5 minutos sin actividad o 30 segundos en segundo plano. Los backups suspenden el auto-bloqueo mientras corren.',
     artifact: 'Cierre limpio de sesión',
   },
   {
@@ -294,7 +294,7 @@ export const SECURITY_SPECS: SecurityCardSpec[] = [
     summary:
       'Exportá libros, cuentas, asientos y monedas en un paquete portable protegido con una contraseña dedicada o tu clave maestra.',
     detail:
-      'La exportación corre en una transacción y escribe a un temporal antes de renombrar. La importación acota Argon2id y el tamaño descomprimido, y autentica el manifiesto completo (AAD v2).',
+      'La exportación corre en una transacción y escribe de forma atómica antes de renombrar. La importación valida el ZIP, muestra fecha, versión y conteos antes de confirmar, y autentica el manifiesto (AAD v2).',
     artifact: 'manifest.json + data.enc',
     wide: true,
   },
@@ -305,8 +305,8 @@ export const KNOWN_LIMITS: string[] = [
   'Sin recuperación de contraseña maestra: si la olvidás, necesitás un backup cifrado y su clave.',
   'Sin conversión automática de moneda dentro de un mismo libro: cada moneda vive en su libro.',
   'Sin partida doble formal ni diario contable de N líneas: movimientos directos origen → destino.',
-  'Sin presupuestos rígidos, telemetría ni auto-bloqueo: la bóveda queda abierta hasta tocar Bloquear.',
-  'Los backups de 0.5.0 (AAD v2) no se importan en 0.4.x; los anteriores sí se importan en 0.5.0.',
+  'Sin presupuestos rígidos ni telemetría.',
+  'Los backups de 0.5.0 y 0.6.0 (AAD v2) no se importan en 0.4.x; los anteriores sí se importan en 0.6.0.',
 ];
 
 export const RECOMMENDED_ROUTINE: RoutineStep[] = [
@@ -394,10 +394,28 @@ export const FAQ_ITEMS: FaqEntry[] = [
       'Según el formato de tu dispositivo: en es-AR 1.234 son mil doscientos treinta y cuatro, y en en-US es 1,234. Debajo del campo la app muestra “Se interpreta como …” para que confirmes el valor antes de guardar. La fecha por defecto de un asiento también usa el calendario local, no UTC.',
   },
   {
+    id: 'auto-lock',
+    question: '¿La bóveda se bloquea sola?',
+    answer:
+      'Sí. Se bloquea automáticamente tras 5 minutos sin actividad o 30 segundos en segundo plano. Los backups suspenden el auto-bloqueo mientras el diálogo o la operación están en curso. También podés bloquearla al instante con el botón Bloquear.',
+  },
+  {
+    id: 'entry-filters',
+    question: '¿Cómo filtro la lista de asientos?',
+    answer:
+      'Además del filtro por cuenta, podés acotar por rango de fechas inclusivo y buscar texto en la descripción, la cuenta origen o la cuenta destino. Si “Desde” es posterior a “Hasta”, la app lo avisa; con Limpiar filtros volvés a ver todo. La lista vacía distingue entre no tener asientos y no encontrar coincidencias.',
+  },
+  {
     id: 'backup-reminder',
     question: '¿La app avisa cuándo conviene hacer un backup?',
     answer:
       'Sí. Datos muestra cuándo exportaste por última vez y avisa si nunca lo hiciste o si pasaron 30 días. Es un aviso local: no sube datos ni consulta servidores, y la fecha se registra solo cuando el guardado termina con éxito.',
+  },
+  {
+    id: 'backup-preview',
+    question: '¿Qué muestra la app antes de importar un backup?',
+    answer:
+      'Primero descifra y valida el ZIP, y muestra un resumen con la fecha de exportación, la versión y cuántos libros, cuentas, asientos y monedas trae. Solo al confirmar ese resumen se reemplazan los datos; si la contraseña o una moneda faltan, no se escribe nada y el error aparece en el diálogo.',
   },
   {
     id: 'files-location',
@@ -413,9 +431,15 @@ export const FAQ_ITEMS: FaqEntry[] = [
   },
   {
     id: 'backup-compat',
-    question: '¿Puedo volver a una versión anterior con un backup de 0.5.0?',
+    question: '¿Puedo volver a una versión anterior con un backup de 0.5.0 o 0.6.0?',
     answer:
-      'No directamente: los backups de 0.5.0 autentican todo el manifiesto (AAD v2) y 0.4.x los rechaza como contraseña incorrecta. Exportá un backup antes de actualizar o actualizá los dos dispositivos antes de mover datos del nuevo al viejo. Los backups viejos sí se importan en 0.5.0.',
+      'No directamente: los backups de 0.5.0 y 0.6.0 autentican todo el manifiesto (AAD v2) y 0.4.x los rechaza como contraseña incorrecta. Exportá un backup antes de actualizar o actualizá los dos dispositivos antes de mover datos del nuevo al viejo. Los backups viejos sí se importan en 0.6.0.',
+  },
+  {
+    id: 'license',
+    question: '¿Bajo qué licencia se distribuye GASTAR?',
+    answer:
+      'El código fuente está bajo GPL-3.0-only. Podés auditarlo, compilarlo y contribuir siguiendo CONTRIBUTING.md; para reportar vulnerabilidades hay un proceso privado en SECURITY.md.',
   },
 ];
 
@@ -425,7 +449,7 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     name: 'Linux',
     format: 'AppImage / .deb / .rpm · Sin firma digital',
     dataDir: '~/.config/ar.com.gastar/',
-    note: 'Instalá encima de v0.4.x sin migración de esquema ni cambio de contraseña maestra. Exportá un backup antes de actualizar.',
+    note: 'Instalá encima de v0.4.1+ o v0.5.0 sin migración de esquema ni cambio de contraseña maestra. Exportá un backup antes de actualizar.',
     ctaLabel: 'Descargar para Linux',
     href: GITHUB_RELEASES_URL,
   },
@@ -434,7 +458,7 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
     name: 'Windows',
     format: 'Instalador NSIS y MSI · Sin firma digital',
     dataDir: '%APPDATA%\\ar.com.gastar\\',
-    note: 'Instalá encima de v0.4.x y abrí con tu contraseña actual. Un backup exportado por 0.5.0 no se puede importar en 0.4.x.',
+    note: 'Instalá encima de v0.4.1+ o v0.5.0 y abrí con tu contraseña actual. Un backup exportado por 0.5.0 o 0.6.0 no se puede importar en 0.4.x.',
     ctaLabel: 'Descargar para Windows',
     href: GITHUB_RELEASES_URL,
   },
@@ -450,9 +474,9 @@ export const PLATFORM_RELEASES: PlatformRelease[] = [
   {
     id: 'source',
     name: 'Código fuente',
-    format: 'Repositorio abierto en GitHub',
+    format: 'Repositorio abierto en GitHub · GPL-3.0-only',
     dataDir: 'enrique-carbo/gastar',
-    note: 'Auditá cómo se deriva la clave, cómo se escribe boveda.json o compilá tu propio binario.',
+    note: 'Auditá la bóveda y los backups, o compilá tu propio binario. Las contribuciones y el reporte privado de seguridad están documentados en el repo.',
     ctaLabel: 'Explorar repositorio',
     href: GITHUB_REPO_URL,
   },

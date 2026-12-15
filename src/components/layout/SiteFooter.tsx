@@ -21,7 +21,7 @@ export function SiteFooter({ theme, onToggleTheme }: SiteFooterProps) {
             <span>GASTAR</span>
           </a>
           <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-            Gestor de gastos personales offline-first · Sin analíticas ni cookies de rastreo.
+            Gestor de gastos personales offline-first · GPL-3.0-only · Sin analíticas ni cookies de rastreo.
           </p>
         </div>
 

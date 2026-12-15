@@ -63,6 +63,11 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
               <span className="font-mono text-xs">SQLCipher</span>. En disco solo se guardan la sal
               y los parámetros en <span className="font-mono text-xs">boveda.json</span>.
             </p>
+            <p className="mt-2">
+              La bóveda se bloquea sola tras <strong className="text-zinc-950 dark:text-zinc-100">5 minutos sin actividad</strong> o{' '}
+              <strong className="text-zinc-950 dark:text-zinc-100">30 segundos en segundo plano</strong>; los backups suspenden el
+              auto-bloqueo mientras corren. También podés bloquearla a mano con <strong>Bloquear</strong>.
+            </p>
             <p className="mt-2 text-zinc-500 dark:text-zinc-400">
               No existe recuperación de contraseña maestra. Guardala en tu gestor de contraseñas y
               exportá backups periódicos.
@@ -95,13 +100,13 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
               </li>
               <li>
                 <strong className="text-zinc-950 dark:text-zinc-100">Asientos:</strong> carga
-                rápida origen → destino con vista previa de efecto sobre el saldo, filtro por cuenta
-                y ordenamiento.
+                rápida origen → destino con vista previa de efecto sobre el saldo, filtros por
+                cuenta, rango de fechas y texto, y ordenamiento.
               </li>
               <li>
                 <strong className="text-zinc-950 dark:text-zinc-100">Datos:</strong> cambio de
                 contraseña maestra por re-exportación verificada y exportación/importación de ZIP
-                cifrado con AES-256-GCM.
+                cifrado con AES-256-GCM, con vista previa antes de reemplazar los datos.
               </li>
             </ul>
           </section>
@@ -132,10 +137,11 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
               desinstalá la app e instalá el APK nuevo.
             </p>
             <p className="mt-2">
-              Un backup exportado por <span className="font-mono text-xs">0.5.0</span> autentica
-              todo el manifiesto (AAD v2) y no se puede importar en{' '}
-              <span className="font-mono text-xs">0.4.x</span>. Los backups viejos sí se importan en
-              0.5.0: actualizá ambos dispositivos antes de mover datos del nuevo al viejo.
+              Un backup exportado por <span className="font-mono text-xs">0.5.0</span> o{' '}
+              <span className="font-mono text-xs">0.6.0</span> autentica todo el manifiesto (AAD v2)
+              y no se puede importar en <span className="font-mono text-xs">0.4.x</span>. Los backups
+              viejos sí se importan en 0.6.0: actualizá ambos dispositivos antes de mover datos del
+              nuevo al viejo.
             </p>
           </section>
         </div>
