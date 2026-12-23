@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+import type { ThemeMode } from '../../hooks/useTheme';
 import { GastarLogo } from '../ui/GastarLogo';
 
 const NAV_LINKS = [
@@ -9,7 +10,12 @@ const NAV_LINKS = [
   { href: '#preguntas', label: 'Preguntas' },
 ];
 
-export function Navbar() {
+interface NavbarProps {
+  theme: ThemeMode;
+  onToggleTheme: () => void;
+}
+
+export function Navbar({ theme, onToggleTheme }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -68,8 +74,22 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: 1 primary action + mobile menu trigger */}
+        {/* Zone 3: theme toggle + 1 primary action + mobile menu trigger */}
         <div className="flex items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+
           <a
             href="#descargar"
             className="hidden sm:inline-flex items-center justify-center rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-teal-800 whitespace-nowrap shrink-0 dark:bg-teal-600 dark:hover:bg-teal-500"

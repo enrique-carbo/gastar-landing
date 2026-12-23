@@ -5,8 +5,6 @@ import {
   ChevronDown,
   ChevronRight,
   Lock,
-  Moon,
-  Sun,
   Unlock,
 } from 'lucide-react';
 import {
@@ -15,29 +13,29 @@ import {
   GITHUB_REPO_URL,
   TRUST_PILLARS,
   formatMoney,
+  formatSignedMoney,
 } from '../../data/gastarContent';
-import type { ThemeMode } from '../../hooks/useTheme';
 import { GastarLogo } from '../ui/GastarLogo';
 
 interface HeroSectionProps {
-  theme: ThemeMode;
-  onToggleTheme: () => void;
   onOpenGuide: () => void;
 }
 
 const PREVIEW_ROOTS = [
-  { id: 'Activos', label: 'Activos', type: 'Activo' },
-  { id: 'Pasivos', label: 'Pasivos', type: 'Pasivo' },
-  { id: 'Ingresos', label: 'Ingresos', type: 'Ingreso' },
-  { id: 'Gastos', label: 'Gastos', type: 'Gasto' },
+  { id: 'Activos', label: 'Activos' },
+  { id: 'Pasivos', label: 'Pasivos' },
+  { id: 'Patrimonio', label: 'Patrimonio' },
+  { id: 'Ingresos', label: 'Ingresos' },
+  { id: 'Gastos', label: 'Gastos' },
 ] as const;
 
-export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionProps) {
+export function HeroSection({ onOpenGuide }: HeroSectionProps) {
   const [selectedBookId, setSelectedBookId] = useState<string>('casa');
   const [isLocked, setIsLocked] = useState<boolean>(false);
   const [expandedRoots, setExpandedRoots] = useState<Record<string, boolean>>({
     Activos: true,
     Pasivos: false,
+    Patrimonio: false,
     Ingresos: false,
     Gastos: true,
   });
@@ -96,49 +94,16 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
               </div>
             </div>
 
-            {/* Hero utility strip: Theme Switch + Full User Guide trigger + GitHub */}
+            {/* Hero utility strip: Full User Guide trigger + GitHub */}
             <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-zinc-200 pt-6 dark:border-zinc-800">
-              <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <div
-                  role="group"
-                  aria-label="Tema de la interfaz"
-                  className="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-100 p-1 dark:border-zinc-800 dark:bg-zinc-900"
-                >
-                  <button
-                    type="button"
-                    onClick={() => theme === 'dark' && onToggleTheme()}
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      theme === 'light'
-                        ? 'bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-zinc-50'
-                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Sun className="h-3.5 w-3.5" aria-hidden="true" />
-                    Claro
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => theme === 'light' && onToggleTheme()}
-                    className={`inline-flex min-h-8 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-                      theme === 'dark'
-                        ? 'bg-zinc-800 text-zinc-50 shadow-xs'
-                        : 'text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Moon className="h-3.5 w-3.5" aria-hidden="true" />
-                    Oscuro
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={onOpenGuide}
-                  className="inline-flex min-h-10 items-center gap-1.5 px-2 text-xs font-medium text-zinc-600 transition-colors hover:text-teal-700 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 dark:text-zinc-400 dark:hover:text-teal-400"
-                >
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  Leer guía de usuario
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={onOpenGuide}
+                className="inline-flex min-h-10 items-center gap-1.5 px-2 text-xs font-medium text-zinc-600 transition-colors hover:text-teal-700 hover:underline hover:underline-offset-4 whitespace-nowrap shrink-0 dark:text-zinc-400 dark:hover:text-teal-400"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Leer guía de usuario
+              </button>
 
               <a
                 href={GITHUB_REPO_URL}
@@ -174,6 +139,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                         key={book.id}
                         type="button"
                         onClick={() => setSelectedBookId(book.id)}
+                        aria-pressed={selectedBookId === book.id}
                         className={`rounded px-2 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                           selectedBookId === book.id
                             ? 'bg-teal-700 text-white dark:bg-teal-600'
@@ -188,18 +154,6 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={onToggleTheme}
-                    aria-label="Alternar tema claro u oscuro"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800"
-                  >
-                    {theme === 'dark' ? (
-                      <Sun className="h-3.5 w-3.5" />
-                    ) : (
-                      <Moon className="h-3.5 w-3.5" />
-                    )}
-                  </button>
                   <button
                     type="button"
                     onClick={() => setIsLocked((prev) => !prev)}
@@ -249,7 +203,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                         <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">
                           Ingresos
                         </p>
-                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
+                        <p className="mt-1 text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
                           {formatMoney(activeBook.initialIncome, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
@@ -257,14 +211,14 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                         <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">
                           Gastos
                         </p>
-                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
+                        <p className="mt-1 text-[11px] font-semibold tabular-nums text-zinc-950 sm:text-sm dark:text-zinc-50">
                           {formatMoney(activeBook.initialExpense, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
                       <div className="min-w-0">
                         <p className="text-[11px] text-zinc-500 sm:text-xs dark:text-zinc-400">Flujo</p>
-                        <p className="mt-1 font-mono text-[11px] font-semibold tabular-nums text-teal-700 sm:text-sm dark:text-teal-400">
-                          +{formatMoney(netFlow, activeBook.symbol, activeBook.currency)}
+                        <p className="mt-1 text-[11px] font-semibold tabular-nums text-teal-700 sm:text-sm dark:text-teal-400">
+                          {formatSignedMoney(netFlow, activeBook.symbol, activeBook.currency)}
                         </p>
                       </div>
                     </div>
@@ -291,6 +245,7 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                                 type="button"
                                 onClick={() => toggleRoot(root.id)}
                                 aria-expanded={isExpanded}
+                                aria-controls={`hero-root-${root.id}`}
                                 className="flex w-full items-center justify-between gap-2 py-1 text-left transition-colors hover:text-teal-700 dark:hover:text-teal-400"
                               >
                                 <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -301,20 +256,23 @@ export function HeroSection({ theme, onToggleTheme, onOpenGuide }: HeroSectionPr
                                   )}
                                   <span className="truncate">{root.label}</span>
                                 </span>
-                                <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-zinc-900 sm:text-sm dark:text-zinc-100">
+                                <span className="shrink-0 text-xs font-semibold tabular-nums text-zinc-900 sm:text-sm dark:text-zinc-100">
                                   {formatMoney(total, activeBook.symbol, activeBook.currency)}
                                 </span>
                               </button>
 
                               {isExpanded && (
-                                <div className="mt-1 space-y-1 pl-3 sm:pl-5">
+                                <div
+                                  id={`hero-root-${root.id}`}
+                                  className="mt-1 space-y-1 pl-3 sm:pl-5"
+                                >
                                   {children.map((child) => (
                                     <div
                                       key={child.id}
                                       className="flex items-center justify-between gap-2 py-0.5 text-xs text-zinc-600 dark:text-zinc-400"
                                     >
                                       <span className="min-w-0 truncate">{child.name}</span>
-                                      <span className="shrink-0 font-mono tabular-nums">
+                                      <span className="shrink-0 text-xs font-medium tabular-nums">
                                         {formatMoney(
                                           activeBook.balances[child.id] ?? 0,
                                           activeBook.symbol,

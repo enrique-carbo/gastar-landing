@@ -1,36 +1,34 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import fs from 'fs';
-import path from 'path';
-import {defineConfig} from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 
-export default defineConfig(() => {
+function preloadFonts(): Plugin {
   return {
-    plugins: [
-      react(),
-      tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." still resolve in production builds.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
-          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
-    ],
-    resolve: {
-      alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
+    name: 'preload-fonts',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        if (!ctx.bundle) return html;
+
+        const preloads = Object.values(ctx.bundle)
+          .filter(
+            (output) =>
+              output.type === 'asset' &&
+              output.fileName.endsWith('.woff2') &&
+              /(inter|jetbrains-mono)-latin-wght-normal/.test(output.fileName)
+          )
+          .map(
+            (output) =>
+              `<link rel="preload" as="font" type="font/woff2" crossorigin href="/${output.fileName}" />`
+          )
+          .join('\n    ');
+
+        return preloads ? html.replace('</head>', `    ${preloads}\n  </head>`) : html;
       },
     },
   };
+}
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), preloadFonts()],
 });

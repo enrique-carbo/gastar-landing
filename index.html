@@ -1,21 +1,22 @@
 <!doctype html>
-<html lang="es" class="scroll-smooth">
+<html lang="es-AR" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link
       rel="icon"
-      type="image/png"
-      href="/assets/brand/logo-light.png"
+      type="image/svg+xml"
+      href="/assets/brand/logo-dark.svg"
       media="(prefers-color-scheme: light)"
     />
     <link
       rel="icon"
-      type="image/png"
-      href="/assets/brand/logo-dark.png"
+      type="image/svg+xml"
+      href="/assets/brand/logo-light.svg"
       media="(prefers-color-scheme: dark)"
     />
-    <link rel="icon" type="image/png" href="/assets/brand/logo-dark.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/brand/logo-dark.svg" />
     <title>GASTAR — Gestor de gastos personales offline-first</title>
     <meta
       name="description"
@@ -34,7 +35,8 @@
       property="og:description"
       content="Gestor de gastos personales offline, privado y sin servidor. Tus libros, cuentas y asientos cifrados con SQLCipher directamente en tu dispositivo."
     />
-    <meta property="og:image" content="https://gastar.com.ar/assets/brand/og-image.png" />
+    <meta property="og:image" content="https://gastar.com.ar/assets/brand/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -47,7 +49,34 @@
       name="twitter:description"
       content="Gestor de gastos personales offline, privado y sin servidor. Tus libros, cuentas y asientos cifrados con SQLCipher directamente en tu dispositivo."
     />
-    <meta name="twitter:image" content="https://gastar.com.ar/assets/brand/og-image.png" />
+    <meta name="twitter:image" content="https://gastar.com.ar/assets/brand/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="GASTAR — Gestor de gastos personales offline-first y cifrado en tu dispositivo"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "GASTAR",
+        "url": "https://gastar.com.ar/",
+        "description": "Gestor de gastos personales offline, privado y sin servidor. Tus libros, cuentas y asientos cifrados con SQLCipher directamente en tu dispositivo.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Linux, Windows, Android",
+        "softwareVersion": "0.6.0",
+        "inLanguage": "es-AR",
+        "isAccessibleForFree": true,
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "downloadUrl": "https://github.com/enrique-carbo/gastar/releases",
+        "sameAs": ["https://github.com/enrique-carbo/gastar"],
+        "image": "https://gastar.com.ar/assets/brand/og-image.jpg",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "ARS"
+        }
+      }
+    </script>
     <script>
       (function () {
         try {

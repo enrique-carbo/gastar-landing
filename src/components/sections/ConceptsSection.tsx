@@ -99,7 +99,7 @@ export function ConceptsSection() {
           </div>
 
           <div
-            role="tablist"
+            role="group"
             aria-label="Tipos de cuenta en GASTAR"
             className="flex flex-wrap gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-950"
           >
@@ -109,8 +109,7 @@ export function ConceptsSection() {
                 <button
                   key={item.type}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => setSelectedType(item.type)}
                   className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                     isActive

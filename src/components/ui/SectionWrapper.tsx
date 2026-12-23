@@ -16,7 +16,7 @@ export function SectionWrapper({
   return (
     <section
       id={id}
-      className={`${
+      className={`scroll-mt-16 ${
         withTopDivider ? 'border-t border-zinc-200 dark:border-zinc-800/80' : ''
       } py-20 sm:py-24 ${className}`}
     >

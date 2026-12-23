@@ -22,4 +22,4 @@ Para reinstalar desde cero: `pnpm clean && pnpm install`.
 
 ## Marca
 
-La identidad de marca (manual, logo y variantes) vive en `docs/marca/`. Los tokens de color y tipografía de la landing están en `src/index.css` y siguen esa paleta. Los recursos públicos (logos PNG y `og-image.png`) están en `public/assets/brand/`.
+La identidad de marca (manual, logo y variantes) vive en `docs/marca/`. Los tokens de color y tipografía de la landing están en `src/index.css` y siguen esa paleta. Los recursos públicos (`logo-light.svg`, `logo-dark.svg` y `og-image.jpg`) están en `public/assets/brand/`.

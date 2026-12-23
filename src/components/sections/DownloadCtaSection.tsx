@@ -21,6 +21,7 @@ export function DownloadCtaSection() {
   const activePlatform =
     PLATFORM_RELEASES.find((p) => p.id === selectedId) ?? PLATFORM_RELEASES[0];
   const ActiveIcon = PLATFORM_ICONS[activePlatform.id];
+  const isSource = activePlatform.id === 'source';
 
   return (
     <SectionWrapper id="descargar">
@@ -43,7 +44,7 @@ export function DownloadCtaSection() {
 
             {/* Platform segmented tabs */}
             <div
-              role="tablist"
+              role="group"
               aria-label="Seleccionar plataforma de descarga"
               className="mt-6 flex flex-wrap gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 p-1 dark:border-zinc-800 dark:bg-zinc-950"
             >
@@ -53,8 +54,7 @@ export function DownloadCtaSection() {
                   <button
                     key={platform.id}
                     type="button"
-                    role="tab"
-                    aria-selected={isActive}
+                    aria-pressed={isActive}
                     onClick={() => setSelectedId(platform.id)}
                     className={`min-h-10 rounded-md px-3.5 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                       isActive
@@ -97,7 +97,7 @@ export function DownloadCtaSection() {
                     {activePlatform.format}
                   </p>
                   <h3 className="mt-1 font-display text-xl font-bold text-zinc-950 dark:text-zinc-50">
-                    GASTAR para {activePlatform.name}
+                    {isSource ? 'Código fuente de GASTAR' : `GASTAR para ${activePlatform.name}`}
                   </h3>
                 </div>
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-teal-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-teal-400">
@@ -106,7 +106,9 @@ export function DownloadCtaSection() {
               </div>
 
               <div className="mt-5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
-                <p className="text-xs text-zinc-500 dark:text-zinc-400">Ubicación de la bóveda</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {isSource ? 'Repositorio' : 'Ubicación de la bóveda'}
+                </p>
                 <p className="mt-1 font-mono text-xs text-zinc-900 dark:text-zinc-100">
                   {activePlatform.dataDir}
                 </p>

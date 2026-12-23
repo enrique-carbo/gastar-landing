@@ -1,6 +1,6 @@
 # Manual de Identidad y Marca — GASTAR
 
-**Versión:** 1.0 (alineado con producto v0.5.0)  
+**Versión:** 1.0 (alineado con producto v0.6.0)  
 **Producto:** Gestor de finanzas personales *offline-first*, privado y minimalista  
 **Sitio web:** `gastar.com.ar`  
 

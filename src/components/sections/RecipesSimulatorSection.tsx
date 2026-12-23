@@ -7,8 +7,34 @@ import {
   computeBalanceEffect,
   computeFlowDelta,
   formatMoney,
+  formatSignedMoney,
+  parseAmount,
+  type AccountOption,
 } from '../../data/gastarContent';
 import { SectionWrapper } from '../ui/SectionWrapper';
+
+const FLOW_TONE_CLASS = {
+  income: 'text-teal-700 dark:text-teal-400',
+  expense: 'text-expense-600 dark:text-expense-400',
+  neutral: 'text-transfer-600 dark:text-transfer-400',
+} as const;
+
+function effectToneClass(account: AccountOption, effect: number): string {
+  if (effect === 0) return 'text-zinc-600 dark:text-zinc-400';
+  const favorable =
+    account.type === 'Activo' || account.type === 'Ingreso' || account.type === 'Patrimonio'
+      ? effect > 0
+      : effect < 0;
+  return favorable
+    ? 'text-teal-700 dark:text-teal-400'
+    : 'text-expense-600 dark:text-expense-400';
+}
+
+function flowValueClass(flowDelta: number): string {
+  if (flowDelta > 0) return 'text-teal-700 dark:text-teal-400';
+  if (flowDelta < 0) return 'text-expense-600 dark:text-expense-400';
+  return 'text-zinc-500 dark:text-zinc-400';
+}
 
 interface SimulatedEntry {
   id: string;
@@ -37,14 +63,12 @@ export function RecipesSimulatorSection() {
   const toAccount = DEMO_ACCOUNTS.find((a) => a.id === toId) ?? DEMO_ACCOUNTS[2];
   const activeRecipe = MOVEMENT_RECIPES.find((r) => r.id === selectedRecipeId);
 
-  const parsedAmount = useMemo(() => {
-    const normalized = amountInput.replace(',', '.').trim();
-    const num = Number(normalized);
-    return Number.isFinite(num) && num > 0 ? num : 0;
-  }, [amountInput]);
+  const parsedAmount = useMemo(() => parseAmount(amountInput) ?? 0, [amountInput]);
 
   const sameAccountError = fromAccount.id === toAccount.id;
-  const invalidAmountError = parsedAmount <= 0;
+  const fractionalArsError =
+    parsedAmount > 0 && activeBook.currency === 'ARS' && !Number.isInteger(parsedAmount);
+  const invalidAmountError = parsedAmount <= 0 || fractionalArsError;
   const canSubmit = !sameAccountError && !invalidAmountError;
 
   const fromEffect = computeBalanceEffect(fromAccount, 'from', parsedAmount);
@@ -118,7 +142,7 @@ export function RecipesSimulatorSection() {
 
         <div
           role="group"
-          aria-label="Moneda del simulador"
+          aria-label="Libro de ejemplo del simulador"
           className="inline-flex items-center self-start rounded-lg border border-zinc-200 bg-white p-1 dark:border-zinc-800 dark:bg-zinc-900"
         >
           {DEMO_BOOKS.map((book) => (
@@ -126,6 +150,7 @@ export function RecipesSimulatorSection() {
               key={book.id}
               type="button"
               onClick={() => handleBookSwitch(book.id)}
+              aria-pressed={bookId === book.id}
               className={`min-h-9 rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 bookId === book.id
                   ? 'bg-teal-700 text-white dark:bg-teal-600'
@@ -139,47 +164,8 @@ export function RecipesSimulatorSection() {
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        {/* Left: 7 Common Recipes List */}
-        <div className="lg:col-span-6">
-          <div className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
-            {MOVEMENT_RECIPES.map((recipe) => {
-              const fromAcc = DEMO_ACCOUNTS.find((a) => a.id === recipe.fromId);
-              const toAcc = DEMO_ACCOUNTS.find((a) => a.id === recipe.toId);
-              const isSelected = selectedRecipeId === recipe.id;
-
-              return (
-                <button
-                  key={recipe.id}
-                  type="button"
-                  onClick={() => handleSelectRecipe(recipe.id)}
-                  className={`flex w-full flex-col gap-1.5 px-5 py-4 text-left transition-colors ${
-                    isSelected
-                      ? 'bg-teal-50/70 dark:bg-teal-950/25'
-                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
-                      {recipe.title}
-                    </span>
-                    <span className="text-xs font-medium text-zinc-500 whitespace-nowrap shrink-0 dark:text-zinc-400">
-                      {recipe.flowImpactLabel}
-                    </span>
-                  </div>
-                  <p className="font-mono text-xs text-teal-700 dark:text-teal-400">
-                    {fromAcc?.label} → {toAcc?.label}
-                  </p>
-                  <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-                    {recipe.why}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right: Interactive Asiento Form & Live Efecto sobre el saldo */}
-        <div className="lg:col-span-6 flex flex-col gap-6">
+        {/* Simulator first on mobile; right column on desktop */}
+        <div className="flex flex-col gap-6 lg:order-2 lg:col-span-6">
           <form
             onSubmit={handleRegisterEntry}
             className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
@@ -220,8 +206,27 @@ export function RecipesSimulatorSection() {
                   value={amountInput}
                   onChange={(e) => setAmountInput(e.target.value)}
                   placeholder="Ej. 18500"
-                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 font-mono text-sm tabular-nums text-zinc-950 transition-colors focus:border-teal-700 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-teal-400"
+                  aria-invalid={invalidAmountError}
+                  aria-describedby="sim-amount-hint"
+                  className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm tabular-nums text-zinc-950 transition-colors focus:border-teal-700 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-teal-400"
                 />
+                <p
+                  id="sim-amount-hint"
+                  aria-live="polite"
+                  className="mt-1.5 text-[11px] leading-snug text-zinc-500 dark:text-zinc-400"
+                >
+                  {parsedAmount > 0 && !fractionalArsError
+                    ? `Se interpreta como ${formatMoney(
+                        parsedAmount,
+                        activeBook.symbol,
+                        activeBook.currency
+                      )}`
+                    : fractionalArsError
+                      ? 'ARS opera con montos enteros, sin centavos.'
+                      : `Ej.: 18500 o 18.500${
+                          activeBook.currency === 'EUR' ? '; para centavos, 18,50' : ''
+                        }`}
+                </p>
               </div>
 
               <div>
@@ -294,31 +299,36 @@ export function RecipesSimulatorSection() {
             {sameAccountError || invalidAmountError ? (
               <div
                 role="alert"
-                className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-amber-200"
+                className="mt-5 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-800/70 dark:bg-amber-950/40 dark:text-warning-400"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>
                   {sameAccountError
                     ? 'Origen y destino deben ser cuentas distintas del mismo libro.'
-                    : 'Ingresá un monto positivo mayor a cero (usá punto o coma decimal).'}
+                    : fractionalArsError
+                      ? 'En libros en ARS ingresá un monto entero, sin centavos.'
+                      : 'Ingresá un monto positivo válido (por ejemplo 18500 o 18.500).'}
                 </span>
               </div>
             ) : (
-              <div className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950">
+              <div
+                aria-live="polite"
+                className="mt-5 rounded-lg border border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-950"
+              >
                 <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                   <span className="font-medium text-zinc-800 dark:text-zinc-200">
                     Efecto sobre el saldo
                   </span>
-                  <span className="font-mono">
+                  <span className="tabular-nums">
                     Flujo:{' '}
-                    <strong className="text-zinc-900 dark:text-zinc-100">
+                    <strong className={flowDelta === 0 ? 'text-zinc-900 dark:text-zinc-100' : flowValueClass(flowDelta)}>
                       {flowDelta === 0
                         ? '0 (sin cambio)'
-                        : `${flowDelta > 0 ? '+' : ''}${formatMoney(
+                        : formatSignedMoney(
                             flowDelta,
                             activeBook.symbol,
                             activeBook.currency
-                          )}`}
+                          )}
                     </strong>
                   </span>
                 </div>
@@ -332,11 +342,10 @@ export function RecipesSimulatorSection() {
                       {fromAccount.label}
                     </p>
                     <p
-                      className={`mt-1 font-mono text-sm font-semibold tabular-nums ${
-                        fromEffect >= 0
-                          ? 'text-teal-700 dark:text-teal-400'
-                          : 'text-zinc-700 dark:text-zinc-300'
-                      }`}
+                      className={`mt-1 text-sm font-semibold tabular-nums ${effectToneClass(
+                        fromAccount,
+                        fromEffect
+                      )}`}
                     >
                       {fromEffect >= 0 ? '+' : ''}
                       {formatMoney(fromEffect, activeBook.symbol, activeBook.currency)}
@@ -351,17 +360,21 @@ export function RecipesSimulatorSection() {
                       {toAccount.label}
                     </p>
                     <p
-                      className={`mt-1 font-mono text-sm font-semibold tabular-nums ${
-                        toEffect >= 0
-                          ? 'text-teal-700 dark:text-teal-400'
-                          : 'text-zinc-700 dark:text-zinc-300'
-                      }`}
+                      className={`mt-1 text-sm font-semibold tabular-nums ${effectToneClass(
+                        toAccount,
+                        toEffect
+                      )}`}
                     >
                       {toEffect >= 0 ? '+' : ''}
                       {formatMoney(toEffect, activeBook.symbol, activeBook.currency)}
                     </p>
                   </div>
                 </div>
+
+                <p className="mt-3 border-t border-zinc-200 pt-3 text-[11px] leading-snug text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+                  Signo natural: en Pasivos, Patrimonio e Ingresos el saldo se invierte (+ indica
+                  más deuda, patrimonio o ingreso).
+                </p>
               </div>
             )}
 
@@ -397,18 +410,24 @@ export function RecipesSimulatorSection() {
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="font-mono font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
+                      <p className="font-semibold tabular-nums text-zinc-950 dark:text-zinc-50">
                         {formatMoney(entry.amount, entry.symbol, entry.currency)}
                       </p>
-                      <p className="font-mono text-zinc-500 dark:text-zinc-400">
+                      <p
+                        className={`tabular-nums ${
+                          entry.flowDelta === 0
+                            ? 'text-zinc-500 dark:text-zinc-400'
+                            : flowValueClass(entry.flowDelta)
+                        }`}
+                      >
                         Flujo:{' '}
                         {entry.flowDelta === 0
                           ? '0'
-                          : `${entry.flowDelta > 0 ? '+' : ''}${formatMoney(
+                          : formatSignedMoney(
                               entry.flowDelta,
                               entry.symbol,
                               entry.currency
-                            )}`}
+                            )}
                       </p>
                     </div>
                   </div>
@@ -416,6 +435,53 @@ export function RecipesSimulatorSection() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Recipes list: left column on desktop, below simulator on mobile */}
+        <div className="lg:order-1 lg:col-span-6">
+          <p className="mb-2.5 text-xs font-medium text-zinc-500 lg:hidden dark:text-zinc-400">
+            Recetas comunes
+          </p>
+          <div className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+            {MOVEMENT_RECIPES.map((recipe) => {
+              const fromAcc = DEMO_ACCOUNTS.find((a) => a.id === recipe.fromId);
+              const toAcc = DEMO_ACCOUNTS.find((a) => a.id === recipe.toId);
+              const isSelected = selectedRecipeId === recipe.id;
+
+              return (
+                <button
+                  key={recipe.id}
+                  type="button"
+                  onClick={() => handleSelectRecipe(recipe.id)}
+                  aria-pressed={isSelected}
+                  className={`flex w-full flex-col gap-1.5 px-5 py-4 text-left transition-colors ${
+                    isSelected
+                      ? 'bg-teal-50/70 dark:bg-teal-950/25'
+                      : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                      {recipe.title}
+                    </span>
+                    <span
+                      className={`text-xs font-medium whitespace-nowrap shrink-0 ${
+                        FLOW_TONE_CLASS[recipe.flowTone]
+                      }`}
+                    >
+                      {recipe.flowImpactLabel}
+                    </span>
+                  </div>
+                  <p className="font-mono text-xs text-teal-700 dark:text-teal-400">
+                    {fromAcc?.label} → {toAcc?.label}
+                  </p>
+                  <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                    {recipe.why}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
     </SectionWrapper>

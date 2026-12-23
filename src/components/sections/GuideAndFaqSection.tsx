@@ -74,26 +74,35 @@ export function GuideAndFaqSection({ onOpenGuide }: GuideAndFaqSectionProps) {
               const isOpen = openFaqId === item.id;
               return (
                 <div key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(item.id)}
-                    aria-expanded={isOpen}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                  <h3>
+                    <button
+                      type="button"
+                      id={`faq-trigger-${item.id}`}
+                      onClick={() => toggleFaq(item.id)}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-panel-${item.id}`}
+                      className="flex min-h-14 w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                    >
+                      <span className="font-display text-sm font-semibold text-zinc-950 sm:text-base dark:text-zinc-100">
+                        {item.question}
+                      </span>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-teal-700 dark:text-teal-400' : ''
+                        }`}
+                      />
+                    </button>
+                  </h3>
+                  <div
+                    id={`faq-panel-${item.id}`}
+                    role="region"
+                    aria-labelledby={`faq-trigger-${item.id}`}
+                    hidden={!isOpen}
+                    className="px-5 pb-5 text-sm leading-relaxed text-zinc-600 animate-fade-up dark:text-zinc-400"
                   >
-                    <span className="font-display text-sm font-semibold text-zinc-950 sm:text-base dark:text-zinc-100">
-                      {item.question}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-teal-700 dark:text-teal-400' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 animate-fade-up">
-                      {item.answer}
-                    </div>
-                  )}
+                    {item.answer}
+                  </div>
                 </div>
               );
             })}

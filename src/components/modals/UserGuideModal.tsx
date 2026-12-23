@@ -72,6 +72,7 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="guide-modal-title"
+      aria-describedby="guide-modal-description"
       className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -90,7 +91,10 @@ export function UserGuideModal({ open, onClose }: UserGuideModalProps) {
             >
               Guía de usuario de GASTAR
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p
+              id="guide-modal-description"
+              className="text-xs text-zinc-500 dark:text-zinc-400"
+            >
               Referencia oficial · Uso offline, cuentas, asientos y backups cifrados
             </p>
           </div>

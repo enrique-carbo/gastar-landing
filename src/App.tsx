@@ -18,22 +18,28 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-200 dark:bg-zinc-950 dark:text-zinc-100">
-      <Navbar />
+      <div inert={guideOpen}>
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-teal-700 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg dark:focus:bg-teal-600"
+        >
+          Saltar al contenido
+        </a>
 
-      <main>
-        <HeroSection
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onOpenGuide={openGuide}
-        />
-        <ConceptsSection />
-        <RecipesSimulatorSection />
-        <SecurityVaultSection />
-        <GuideAndFaqSection onOpenGuide={openGuide} />
-        <DownloadCtaSection />
-      </main>
+        <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
-      <SiteFooter theme={theme} onToggleTheme={toggleTheme} />
+        <main id="contenido" tabIndex={-1} className="focus:outline-none">
+          <HeroSection onOpenGuide={openGuide} />
+          <ConceptsSection />
+          <RecipesSimulatorSection />
+          <SecurityVaultSection />
+          <GuideAndFaqSection onOpenGuide={openGuide} />
+          <DownloadCtaSection />
+        </main>
+
+        <SiteFooter />
+      </div>
+
       <UserGuideModal open={guideOpen} onClose={closeGuide} />
     </div>
   );

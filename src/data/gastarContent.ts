@@ -29,6 +29,7 @@ export interface MovementRecipe {
   description: string;
   why: string;
   flowImpactLabel: string;
+  flowTone: 'income' | 'expense' | 'neutral';
 }
 
 export interface AccountTypeMeta {
@@ -192,6 +193,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Cobro mensual',
     why: 'Entró plata desde una cuenta de Ingreso y se guardó en tu Caja de Ahorros.',
     flowImpactLabel: 'Suma al flujo',
+    flowTone: 'income',
   },
   {
     id: 'gasto-efectivo',
@@ -202,6 +204,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Compra semanal de almacén',
     why: 'Salió plata de tu Efectivo y quedó registrada como consumo en Alimentos.',
     flowImpactLabel: 'Resta del flujo',
+    flowTone: 'expense',
   },
   {
     id: 'transferencia',
@@ -212,6 +215,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Depósito en banco',
     why: 'Solo cambió de lugar entre dos Activos. No altera tus ingresos ni tu patrimonio.',
     flowImpactLabel: 'Neutro en flujo',
+    flowTone: 'neutral',
   },
   {
     id: 'saldo-inicial',
@@ -222,6 +226,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Efectivo al abrir el libro',
     why: 'Arrancás el libro con dinero existente sin contarlo falsamente como un ingreso del mes.',
     flowImpactLabel: 'Neutro en flujo',
+    flowTone: 'neutral',
   },
   {
     id: 'compra-tarjeta',
@@ -232,6 +237,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Supermercado con crédito',
     why: 'Generaste deuda en Pasivos / Tarjeta y registraste el consumo hoy, sin tocar efectivo.',
     flowImpactLabel: 'Resta del flujo',
+    flowTone: 'expense',
   },
   {
     id: 'pago-tarjeta',
@@ -242,6 +248,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Liquidación de resumen',
     why: 'Cancelás la deuda del Pasivo usando dinero de Caja. No duplica el gasto ya registrado.',
     flowImpactLabel: 'Neutro en flujo',
+    flowTone: 'neutral',
   },
   {
     id: 'devolucion',
@@ -252,6 +259,7 @@ export const MOVEMENT_RECIPES: MovementRecipe[] = [
     description: 'Reintegro por compra cancelada',
     why: 'Revertís parcialmente un gasto previo y el dinero vuelve a tu Efectivo.',
     flowImpactLabel: 'Suma al flujo',
+    flowTone: 'income',
   },
 ];
 
@@ -358,12 +366,6 @@ export const FAQ_ITEMS: FaqEntry[] = [
       'GASTAR muestra cada cuenta en su signo natural: los activos y gastos son directos, mientras que pasivos, ingresos y patrimonio se invierten para leerse de forma intuitiva. Si sube tu pasivo, aumentó tu deuda; cuando pagás la tarjeta, el saldo baja.',
   },
   {
-    id: 'protected-roots',
-    question: '¿Puedo borrar o archivar la cuenta Activos?',
-    answer:
-      'No. Las cinco raíces (Activos, Pasivos, Patrimonio, Ingresos y Gastos) están protegidas para mantener íntegro el libro. Podés renombrarlas y archivar cualquier subcuenta para ocultarlas sin perder su historial.',
-  },
-  {
     id: 'currency-change',
     question: '¿Puedo cambiar la moneda de un libro ya usado?',
     answer:
@@ -394,46 +396,16 @@ export const FAQ_ITEMS: FaqEntry[] = [
       'Según el formato de tu dispositivo: en es-AR 1.234 son mil doscientos treinta y cuatro, y en en-US es 1,234. Debajo del campo la app muestra “Se interpreta como …” para que confirmes el valor antes de guardar. La fecha por defecto de un asiento también usa el calendario local, no UTC.',
   },
   {
-    id: 'auto-lock',
-    question: '¿La bóveda se bloquea sola?',
-    answer:
-      'Sí. Se bloquea automáticamente tras 5 minutos sin actividad o 30 segundos en segundo plano. Los backups suspenden el auto-bloqueo mientras el diálogo o la operación están en curso. También podés bloquearla al instante con el botón Bloquear.',
-  },
-  {
-    id: 'entry-filters',
-    question: '¿Cómo filtro la lista de asientos?',
-    answer:
-      'Además del filtro por cuenta, podés acotar por rango de fechas inclusivo y buscar texto en la descripción, la cuenta origen o la cuenta destino. Si “Desde” es posterior a “Hasta”, la app lo avisa; con Limpiar filtros volvés a ver todo. La lista vacía distingue entre no tener asientos y no encontrar coincidencias.',
-  },
-  {
     id: 'backup-reminder',
     question: '¿La app avisa cuándo conviene hacer un backup?',
     answer:
       'Sí. Datos muestra cuándo exportaste por última vez y avisa si nunca lo hiciste o si pasaron 30 días. Es un aviso local: no sube datos ni consulta servidores, y la fecha se registra solo cuando el guardado termina con éxito.',
   },
   {
-    id: 'backup-preview',
-    question: '¿Qué muestra la app antes de importar un backup?',
+    id: 'auto-lock',
+    question: '¿La bóveda se bloquea sola?',
     answer:
-      'Primero descifra y valida el ZIP, y muestra un resumen con la fecha de exportación, la versión y cuántos libros, cuentas, asientos y monedas trae. Solo al confirmar ese resumen se reemplazan los datos; si la contraseña o una moneda faltan, no se escribe nada y el error aparece en el diálogo.',
-  },
-  {
-    id: 'files-location',
-    question: '¿Dónde se guardan mis archivos en disco?',
-    answer:
-      'En el directorio de configuración local de la aplicación. En Linux se alojan en ~/.config/ar.com.gastar/ bajo los archivos gastar.db (o gastar.db.rekey) y boveda.json. No los edites manualmente.',
-  },
-  {
-    id: 'android-apk',
-    question: '¿Cómo funciona la actualización en Android y desktop?',
-    answer:
-      'En escritorio instalás encima desde v0.4.0 sin migrar ni cambiar la contraseña. Desde v0.4.1, Android usa un APK release firmado con un keystore persistente (~13 MB, arm64-v8a), así que las actualizaciones también se instalan encima. Si venís del APK debug anterior, exportá un backup cifrado, desinstalá la app, instalá este APK e importá el backup desde Datos → Backup.',
-  },
-  {
-    id: 'backup-compat',
-    question: '¿Puedo volver a una versión anterior con un backup de 0.5.0 o 0.6.0?',
-    answer:
-      'No directamente: los backups de 0.5.0 y 0.6.0 autentican todo el manifiesto (AAD v2) y 0.4.x los rechaza como contraseña incorrecta. Exportá un backup antes de actualizar o actualizá los dos dispositivos antes de mover datos del nuevo al viejo. Los backups viejos sí se importan en 0.6.0.',
+      'Sí. Se bloquea automáticamente tras 5 minutos sin actividad o 30 segundos en segundo plano. Los backups suspenden el auto-bloqueo mientras el diálogo o la operación están en curso. También podés bloquearla al instante con el botón Bloquear.',
   },
   {
     id: 'license',
@@ -510,6 +482,68 @@ export function computeFlowDelta(
   return incomeDelta - expenseDelta;
 }
 
+export function parseAmount(raw: string): number | null {
+  let value = raw.trim().replace(/\s+/g, '').replace(/[$€]/g, '');
+  if (!value || !/^[0-9.,]+$/.test(value)) return null;
+  if (!/\d/.test(value) || /^[.,]|[.,]$/.test(value)) return null;
+
+  const lastDot = value.lastIndexOf('.');
+  const lastComma = value.lastIndexOf(',');
+  let normalized: string;
+
+  if (lastDot !== -1 && lastComma !== -1) {
+    // Ambos separadores: el último define el decimal y el otro agrupa miles.
+    const decimalSep = lastDot > lastComma ? '.' : ',';
+    const thousandSep = decimalSep === '.' ? ',' : '.';
+    const lastDecimal = value.lastIndexOf(decimalSep);
+    const intPart = value.slice(0, lastDecimal);
+    const decPart = value.slice(lastDecimal + 1);
+    const grouping = new RegExp(`^\\d{1,3}(\\${thousandSep}\\d{3})*$`);
+    if (!grouping.test(intPart) || !/^\d{1,2}$/.test(decPart)) return null;
+    normalized = `${intPart.split(thousandSep).join('')}.${decPart}`;
+  } else if (lastComma !== -1) {
+    const parts = value.split(',');
+    if (parts.length !== 2 || !/^\d+$/.test(parts[0]) || !/^\d{1,2}$/.test(parts[1])) {
+      return null;
+    }
+    normalized = `${parts[0]}.${parts[1]}`;
+  } else if (lastDot !== -1) {
+    const parts = value.split('.');
+    if (parts.length > 2) {
+      // Varios puntos: agrupación de miles (1.234.567).
+      if (
+        parts[0].length < 1 ||
+        parts[0].length > 3 ||
+        parts[0].startsWith('0') ||
+        parts.slice(1).some((part) => part.length !== 3)
+      ) {
+        return null;
+      }
+      normalized = parts.join('');
+    } else {
+      const [intPart, decPart] = parts;
+      if (!/^\d+$/.test(intPart) || !/^\d{1,2}$/.test(decPart)) {
+        // Un punto seguido de exactamente 3 dígitos en es-AR agrupa miles (18.500).
+        const isThousands =
+          decPart.length === 3 &&
+          intPart.length >= 1 &&
+          intPart.length <= 3 &&
+          intPart !== '0';
+        if (!isThousands) return null;
+        normalized = `${intPart}${decPart}`;
+      } else {
+        normalized = `${intPart}.${decPart}`;
+      }
+    }
+  } else {
+    if (!/^\d+$/.test(value)) return null;
+    normalized = value;
+  }
+
+  const parsed = Number(normalized);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
 export function formatMoney(amount: number, symbol: string, currency: string): string {
   const abs = Math.abs(amount);
   const formatted = new Intl.NumberFormat('es-AR', {
@@ -518,4 +552,11 @@ export function formatMoney(amount: number, symbol: string, currency: string): s
   }).format(abs);
   const sign = amount < 0 ? '−' : '';
   return `${sign}${symbol} ${formatted}`;
+}
+
+export function formatSignedMoney(amount: number, symbol: string, currency: string): string {
+  if (amount > 0) {
+    return `+${formatMoney(amount, symbol, currency)}`;
+  }
+  return formatMoney(amount, symbol, currency);
 }
