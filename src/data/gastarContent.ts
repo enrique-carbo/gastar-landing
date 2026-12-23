@@ -74,6 +74,7 @@ export interface PlatformRelease {
 
 export const GITHUB_REPO_URL = 'https://github.com/enrique-carbo/gastar';
 export const GITHUB_RELEASES_URL = 'https://github.com/enrique-carbo/gastar/releases';
+export const CAFECITO_URL = 'https://cafecito.app/adiseniar';
 export const LATEST_VERSION = 'v0.6.0';
 
 export const RELEASE_HIGHLIGHTS: string[] = [

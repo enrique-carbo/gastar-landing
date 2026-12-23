@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check, Monitor, Smartphone, Terminal, Code2 } from 'lucide-react';
+import { ArrowUpRight, Check, Coffee, Monitor, Smartphone, Terminal, Code2 } from 'lucide-react';
 import {
+  CAFECITO_URL,
   LATEST_VERSION,
   PLATFORM_RELEASES,
   RELEASE_HIGHLIGHTS,
@@ -129,6 +130,29 @@ export function DownloadCtaSection() {
               </a>
             </div>
           </div>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-zinc-200 pt-6 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+          <div>
+            <p className="font-display text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+              Gratis y de código abierto
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Sin cuentas ni plan pago. Si te resulta útil, podés apoyar su desarrollo con un
+              cafecito.
+            </p>
+          </div>
+          <a
+            href={CAFECITO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 whitespace-nowrap shrink-0 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          >
+            <Coffee className="h-4 w-4 text-warning-700 dark:text-warning-400" aria-hidden="true" />
+            Invitame un cafecito
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </a>
         </div>
       </div>
     </SectionWrapper>

@@ -1,4 +1,5 @@
-import { GITHUB_REPO_URL } from '../../data/gastarContent';
+import { Coffee } from 'lucide-react';
+import { CAFECITO_URL, GITHUB_REPO_URL } from '../../data/gastarContent';
 import { GastarLogo } from '../ui/GastarLogo';
 
 export function SiteFooter() {
@@ -39,6 +40,16 @@ export function SiteFooter() {
             className="transition-colors hover:text-zinc-950 whitespace-nowrap shrink-0 dark:hover:text-zinc-100"
           >
             Bóveda
+          </a>
+          <a
+            href={CAFECITO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 transition-colors hover:text-zinc-950 whitespace-nowrap shrink-0 dark:hover:text-zinc-100"
+          >
+            <Coffee className="h-3.5 w-3.5 text-warning-700 dark:text-warning-400" aria-hidden="true" />
+            Cafecito
+            <span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
           <a
             href={GITHUB_REPO_URL}
